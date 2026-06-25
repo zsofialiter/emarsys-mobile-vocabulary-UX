@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mobile UX Knowledge Base — SAP Engagement Cloud</title>
+  <style>
+    /* ── Reset & base ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --color-bg: #f5f6f7;
+      --color-surface: #ffffff;
+      --color-border: #dde1e7;
+      --color-border-hover: #b0b8c4;
+      --color-text-primary: #1a1d23;
+      --color-text-secondary: #5a6478;
+      --color-text-muted: #8a94a6;
+      --color-accent: #0e6fd8;
+      --color-accent-hover: #0a5ab8;
+      --color-accent-light: #e8f1fb;
+      --color-tag-bg: #eef0f4;
+      --color-tag-text: #4a5568;
+      --color-gotcha-bg: #fff8e6;
+      --color-gotcha-border: #f5a623;
+      --color-gotcha-text: #7a4f00;
+      --color-ios-bg: #f0f7ff;
+      --color-ios-text: #1a4a7a;
+      --color-android-bg: #edfaf3;
+      --color-android-text: #1a5c3a;
+      --color-section-0: #6b46c1;
+      --color-section-1: #0e6fd8;
+      --color-section-2: #0891b2;
+      --color-section-3: #059669;
+      --color-section-4: #d97706;
+      --color-section-5: #dc2626;
+      --radius-card: 8px;
+      --radius-tag: 4px;
+      --shadow-card: 0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.04);
+      --shadow-card-hover: 0 4px 12px rgba(0,0,0,.12), 0 2px 4px rgba(0,0,0,.06);
+      --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', sans-serif;
+    }
+
+    body {
+      font-family: var(--font);
+      background: var(--color-bg);
+      color: var(--color-text-primary);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    /* ── Top bar ── */
+    .topbar {
+      background: #1a1d23;
+      color: #fff;
+      padding: 0 32px;
+      height: 52px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .topbar-logo {
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: .3px;
+      color: #fff;
+      opacity: .9;
+    }
+    .topbar-sep { color: #444; font-size: 18px; font-weight: 200; }
+    .topbar-title { font-size: 13px; color: #adb5c4; }
+    .topbar-right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+    .search-wrap { position: relative; }
+    .search-input {
+      background: #2a2d35;
+      border: 1px solid #3a3d47;
+      border-radius: 6px;
+      color: #fff;
+      font-size: 13px;
+      padding: 6px 12px 6px 32px;
+      width: 220px;
+      outline: none;
+      transition: border-color .15s, width .2s;
+    }
+    .search-input::placeholder { color: #6b7280; }
+    .search-input:focus { border-color: var(--color-accent); width: 260px; }
+    .search-icon {
+      position: absolute;
+      left: 9px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #6b7280;
+      pointer-events: none;
+    }
+    .card-count {
+      font-size: 12px;
+      color: #6b7280;
+      padding: 4px 8px;
+      background: #2a2d35;
+      border-radius: 12px;
+    }
+
+    /* ── Tab bar ── */
+    .tabbar {
+      background: #1a1d23;
+      border-bottom: 1px solid #2e3240;
+      padding: 0 32px;
+      display: flex;
+      align-items: flex-end;
+      gap: 0;
+      position: sticky;
+      top: 52px;
+      z-index: 99;
+    }
+    .tab {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 10px 16px 11px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: #7a8499;
+      cursor: pointer;
+      border: none;
+      background: none;
+      font-family: inherit;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1px;
+      transition: color .15s, border-color .15s;
+      white-space: nowrap;
+    }
+    .tab:hover { color: #c5cbd8; }
+    .tab.active { color: #fff; border-bottom-color: var(--tab-color, #fff); }
+    .tab .tab-dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--tab-color, #7a8499);
+      opacity: .8;
+      flex-shrink: 0;
+    }
+    .tab .tab-count {
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 8px;
+      background: #2a2d35;
+      color: #6b7280;
+    }
+    .tab.active .tab-count { background: rgba(255,255,255,.1); color: rgba(255,255,255,.6); }
+
+    /* ── Page layout ── */
+    .page {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 28px 24px 64px;
+    }
+
+    .page-header {
+      margin-bottom: 24px;
+    }
+    .page-header h1 {
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--color-text-primary);
+      margin-bottom: 4px;
+    }
+    .page-header p {
+      font-size: 13px;
+      color: var(--color-text-secondary);
+    }
+
+    /* ── Card grid ── */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 12px;
+    }
+
+    /* ── Concept card ── */
+    .concept-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card);
+      transition: box-shadow .15s, border-color .15s;
+      overflow: hidden;
+    }
+    .concept-card:hover { box-shadow: var(--shadow-card-hover); border-color: var(--color-border-hover); }
+    .concept-card.expanded { border-color: var(--color-accent); }
+
+    .card-header {
+      padding: 16px 16px 14px;
+      cursor: pointer;
+      user-select: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .card-header-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .card-term {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--color-text-primary);
+      line-height: 1.3;
+    }
+    .card-chevron {
+      flex-shrink: 0;
+      width: 20px; height: 20px;
+      color: var(--color-text-muted);
+      transition: transform .2s;
+      margin-top: 1px;
+    }
+    .concept-card.expanded .card-chevron { transform: rotate(180deg); }
+    .card-definition {
+      font-size: 13px;
+      color: var(--color-text-secondary);
+      line-height: 1.5;
+    }
+    .card-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 2px;
+    }
+    .badge {
+      font-size: 11px;
+      font-weight: 500;
+      padding: 2px 7px;
+      border-radius: var(--radius-tag);
+      background: var(--color-tag-bg);
+      color: var(--color-tag-text);
+    }
+    .badge-ios { background: var(--color-ios-bg); color: var(--color-ios-text); }
+    .badge-android { background: var(--color-android-bg); color: var(--color-android-text); }
+    .badge-gotcha { background: var(--color-gotcha-bg); color: var(--color-gotcha-text); }
+    .badge-section {
+      color: #fff;
+      opacity: .85;
+    }
+
+    /* ── Card body (expanded) ── */
+    .card-body {
+      display: none;
+      padding: 0 16px 16px;
+      border-top: 1px solid var(--color-border);
+    }
+    .concept-card.expanded .card-body { display: block; }
+
+    .card-section {
+      margin-top: 14px;
+    }
+    .card-section-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .5px;
+      color: var(--color-text-muted);
+      margin-bottom: 6px;
+    }
+    .card-section-text {
+      font-size: 13px;
+      color: var(--color-text-secondary);
+      line-height: 1.6;
+    }
+    .card-section-text strong { color: var(--color-text-primary); font-weight: 600; }
+    .card-section-text code {
+      font-family: 'SFMono-Regular', Consolas, monospace;
+      font-size: 12px;
+      background: #f0f2f5;
+      padding: 1px 5px;
+      border-radius: 3px;
+      color: var(--color-accent);
+    }
+
+    /* Platform split */
+    .platform-split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .platform-block {
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    .platform-block-ios {
+      background: var(--color-ios-bg);
+      color: var(--color-ios-text);
+    }
+    .platform-block-android {
+      background: var(--color-android-bg);
+      color: var(--color-android-text);
+    }
+    .platform-block strong {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .4px;
+      margin-bottom: 4px;
+    }
+
+    /* Gotcha block */
+    .gotcha-block {
+      background: var(--color-gotcha-bg);
+      border-left: 3px solid var(--color-gotcha-border);
+      border-radius: 0 6px 6px 0;
+      padding: 10px 12px;
+      font-size: 13px;
+      color: var(--color-gotcha-text);
+      line-height: 1.6;
+      margin-top: 6px;
+    }
+    .gotcha-block strong { color: var(--color-gotcha-text); }
+
+    /* Code block */
+    .code-block {
+      background: #1e2028;
+      border-radius: 6px;
+      padding: 12px 14px;
+      font-family: 'SFMono-Regular', Consolas, monospace;
+      font-size: 12px;
+      color: #a8b0c4;
+      line-height: 1.7;
+      overflow-x: auto;
+      margin-top: 6px;
+      white-space: pre;
+    }
+    .code-key { color: #88c0d0; }
+    .code-str { color: #a3be8c; }
+    .code-punc { color: #6b7280; }
+
+    /* Related links */
+    .related-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .related-link {
+      font-size: 12px;
+      color: var(--color-accent);
+      background: var(--color-accent-light);
+      padding: 3px 9px;
+      border-radius: 4px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background .1s;
+      border: none;
+      font-family: inherit;
+    }
+    .related-link:hover { background: #d0e6f8; }
+
+    /* ── Empty state ── */
+    .empty-state {
+      text-align: center;
+      padding: 64px 32px;
+      color: var(--color-text-muted);
+    }
+    .empty-state h3 { font-size: 16px; font-weight: 500; margin-bottom: 8px; }
+    .empty-state p { font-size: 13px; }
+
+    /* ── Hidden ── */
+    .hidden { display: none !important; }
+
+    /* ── Highlight match ── */
+    mark { background: #fef3c7; color: inherit; border-radius: 2px; padding: 0 1px; }
+
+    /* ── Responsive ── */
+    @media (max-width: 600px) {
+      .topbar { padding: 0 16px; }
+      .page { padding: 20px 16px 48px; }
+      .card-grid { grid-template-columns: 1fr; }
+      .platform-split { grid-template-columns: 1fr; }
+      .search-input { width: 160px; }
+      .search-input:focus { width: 180px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Top bar -->
+<nav class="topbar">
+  <span class="topbar-logo">SAP Engagement Cloud</span>
+  <span class="topbar-sep">/</span>
+  <span class="topbar-title">Mobile UX Knowledge Base</span>
+  <div class="topbar-right">
+    <div class="search-wrap">
+      <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+      </svg>
+      <input class="search-input" id="search" type="search" placeholder="Search cards…" autocomplete="off" />
+    </div>
+    <span class="card-count" id="card-count">47 cards</span>
+  </div>
+</nav>
+
+<!-- Tab bar -->
+<div class="tabbar" id="tabbar"></div>
+
+<main class="page">
+  <div class="page-header" id="page-header">
+    <h1 id="section-title"></h1>
+    <p id="section-subtitle"></p>
+  </div>
+
+  <div id="cards-root"></div>
+  <div class="empty-state hidden" id="empty-state">
+    <h3>No cards match your search</h3>
+    <p>Try a different term — or clear the search to browse all cards.</p>
+  </div>
+</main>
+
+<script>
+const SECTIONS = [
+  { id: "all", label: "All cards",            color: "#fff",                   subtitle: "Cycle 2608 · Owner: Zsofia Zsuzsa Liter · Audience: UX designers onboarding to mobile domain" },
+  { id: 0,    label: "Foundations",           color: "var(--color-section-0)", subtitle: "Core technical vocabulary — terms you'll encounter across every mobile domain" },
+  { id: 1,    label: "Push Channels",         color: "var(--color-section-1)", subtitle: "Mobile push, web push, RCS, APNs, FCM, and notification infrastructure" },
+  { id: 2,    label: "Pull Channels",         color: "var(--color-section-2)", subtitle: "In-app messaging, web channel, and Web Extend" },
+  { id: 3,    label: "App & Domain Mgmt",     color: "var(--color-section-3)", subtitle: "Apps and Channel Configurations, App Code, SDK, debugging session, migration wizard" },
+  { id: 4,    label: "Embedded Messaging",    color: "var(--color-section-4)", subtitle: "Embedded UI messaging and message centre" },
+  { id: 5,    label: "Mobile Wallet",         color: "var(--color-section-5)", subtitle: "Apple Wallet, Google Wallet, PassKit, pass updates" },
+];
+
+// id: used for anchor/related links
+// term, definition: header content
+// why: why it matters for design
+// ios/android: platform notes (strings; null if no split)
+// gotcha: design gotcha text (null if none)
+// code: optional code block (array of lines with type: key/str/punc/plain)
+// related: array of card ids to link to
+// analogy: optional analogy text
+const CARDS = [
+  // ── Section 0 ──────────────────────────────────────
+  {
+    id: "sdk", section: 0,
+    term: "SDK (Software Development Kit)",
+    definition: "A packaged set of code tools, libraries, and documentation that developers drop into their app to add a specific capability — without building it from scratch.",
+    why: "When you design a feature that relies on Emarsys (push notifications, in-app messages, event tracking), you're designing on top of the Mobile Engage SDK. If the SDK doesn't support something, the feature can't ship — regardless of how good the design is. SDK ≠ something you can update on the fly.",
+    analogy: "Think of an SDK like a plugin pack. The developer 'installs' it into the app the way you'd install a plugin in Figma. Everything that plugin enables becomes available; everything outside it requires custom dev work.",
+    related: ["mobile-engage-sdk", "api", "app-store-release"]
+  },
+  {
+    id: "api", section: 0,
+    term: "API (Application Programming Interface)",
+    definition: "A defined contract between two software systems that lets them talk to each other. One system makes a request, the other returns a response — always in an agreed format (usually JSON).",
+    why: "Whenever you design a screen that shows live data — a list of messages, a loyalty balance, a debugging event log — that data comes from an API call. The API defines what data is available, in what shape, and how fast it can be fetched. If you design a field that doesn't exist in the API response, it can't be displayed without backend work.",
+    analogy: "A restaurant menu is the API. You (the app) can only order what's on the menu. If you want something that isn't listed, the kitchen (backend) has to add it first.",
+    related: ["json", "payload", "webhook"]
+  },
+  {
+    id: "json", section: 0,
+    term: "JSON (JavaScript Object Notation)",
+    definition: "The standard text format used to send structured data between systems. It looks like a nested list of labelled values.",
+    why: "You'll encounter JSON in debugging sessions (SDK event logs), push notification payloads, and API documentation. You don't need to write it — but you need to be able to read it to understand what data is actually available.",
+    code: [
+      { type: "punc", text: "{" },
+      { type: "key", text: '  "notification"' },{ type: "punc", text: ": {" },
+      { type: "key", text: '    "title"' },{ type: "punc", text: ": " },{ type: "str", text: '"Your order has shipped"' },{ type: "punc", text: "," },
+      { type: "key", text: '    "body"' },{ type: "punc", text: ": " },{ type: "str", text: '"Estimated delivery: Thursday"' },
+      { type: "punc", text: "  }," },
+      { type: "key", text: '  "userId"' },{ type: "punc", text: ": " },{ type: "str", text: '"u_48291"' },
+      { type: "punc", text: "}" },
+    ],
+    related: ["payload", "api", "sdk-events"]
+  },
+  {
+    id: "payload", section: 0,
+    term: "Payload",
+    definition: "The actual data content carried inside a message or API call — the 'what's in the package' part, as opposed to the delivery mechanism.",
+    why: "A push notification payload is the JSON object that carries the title, body, image URL, deep link, and any custom data. When engineers say 'the payload doesn't include X', they mean that piece of information wasn't sent — and the app can't display what it didn't receive. Every field you show in a notification must be backed by a field in the payload.",
+    related: ["json", "mobile-push", "sdk-events"]
+  },
+  {
+    id: "webhook", section: 0,
+    term: "Webhook",
+    definition: "A way for one system to automatically notify another when something happens — rather than the second system repeatedly asking 'anything new?'. The first system sends a POST request to a URL with event data.",
+    why: "Webhooks are how real-time integrations work. If a customer's purchase triggers an email in Emarsys, that trigger likely came via webhook from the e-commerce platform. When designing flows that say 'when X happens, show Y', ask whether that trigger arrives via webhook or scheduled data sync — the answer affects how near-real-time the experience can realistically be.",
+    analogy: "A webhook is like a doorbell. Instead of you checking whether someone is at the door every 5 minutes (polling), the doorbell calls you the moment someone arrives.",
+    related: ["api", "sdk-events"]
+  },
+  {
+    id: "native-app", section: 0,
+    term: "Native App",
+    definition: "A mobile app built specifically for one platform using that platform's native programming language and tools — Swift/Objective-C for iOS, Kotlin/Java for Android.",
+    why: "Native apps have full access to platform APIs, the best performance, and the most consistent OS behavior. The Mobile Engage SDK is integrated into native apps. If a customer's app is native, your designs can use all platform-specific patterns — swipe gestures, haptic feedback, system fonts, Dynamic Island, etc.",
+    ios: "Written in Swift (modern) or Objective-C (legacy).",
+    android: "Written in Kotlin (modern) or Java (legacy).",
+    related: ["hybrid-app", "pwa", "mobile-engage-sdk"]
+  },
+  {
+    id: "hybrid-app", section: 0,
+    term: "Hybrid App / Cross-Platform App",
+    definition: "A mobile app built using a framework that compiles to both iOS and Android from a single codebase — most commonly React Native or Flutter.",
+    why: "Hybrid apps have one shared codebase, which speeds up development but can introduce edge cases where platform-specific behavior doesn't work as expected. SDK integration is possible but sometimes requires extra bridge work. When you design for a hybrid app, check which framework it uses — React Native and Flutter have different component libraries and rendering behaviors.",
+    gotcha: '"It works on Android, we\'ll check iOS later" is a very common phrase on hybrid app teams. Platform parity is not automatic. Design with both states in mind and explicitly request QA on both platforms.',
+    related: ["native-app", "pwa"]
+  },
+  {
+    id: "pwa", section: 0,
+    term: "PWA (Progressive Web App)",
+    definition: "A website that behaves like a mobile app — installable on the home screen, capable of working offline, and (on some platforms) able to receive push notifications — without going through an app store.",
+    why: "PWAs blur the line between web and app. They run in the browser engine, which means they don't have access to native APIs like the Mobile Engage SDK. Web Push is their notification channel — not mobile push.",
+    ios: "PWA support is limited. Web push only works on iOS 16.4+ and only if the PWA is added to the Home Screen.",
+    android: "Much broader PWA support, including more reliable push delivery.",
+    related: ["native-app", "web-push"]
+  },
+  {
+    id: "bundle-id", section: 0,
+    term: "Bundle ID / Package Name",
+    definition: "The unique string identifier for a mobile app in the app stores and on the device. On iOS it's called the Bundle ID (e.g. com.emarsys.myapp); on Android it's the Package Name (same format).",
+    why: "Bundle ID is how the Emarsys platform knows which app it's talking to. When configuring an App Code in Apps and Channel Configurations, the Bundle ID is a required field. If it's wrong or mismatched with what the SDK was built with, push notifications won't be delivered.",
+    related: ["app-code", "apns", "fcm"]
+  },
+  {
+    id: "sandbox-vs-prod", section: 0,
+    term: "Sandbox vs Production Environment",
+    definition: "Two separate deployment environments. Sandbox (also called staging or development) is a safe, isolated copy where nothing affects real users. Production is the live environment serving actual customers.",
+    why: "Push notification testing almost always happens in sandbox first. APNs has separate sandbox and production certificates — a push sent with sandbox credentials will never reach a production device. If a developer says 'it works in sandbox but not prod', this is a common culprit.",
+    related: ["apns", "debugging-session"]
+  },
+  {
+    id: "app-store-release", section: 0,
+    term: "App Store / Play Store Release Cycle",
+    definition: "The process of submitting an updated version of a native app to the Apple App Store or Google Play Store for review and distribution. App Store review: 1–3 days; Play Store: hours to 1 day.",
+    why: "Any change that requires a code update to the app — including SDK upgrades, new deep link targets, or new embedded message placements — requires a new app release. Users must also update. This means there is always a lag between 'we designed this' and 'users can experience this.' Features controlled server-side (push content, in-app message templates) don't need a release.",
+    gotcha: "Never design a feature that requires a specific app version without discussing the release timeline with engineering. 'We'll just ship an app update' can mean weeks of delay.",
+    related: ["mobile-engage-sdk", "native-app"]
+  },
+  {
+    id: "safe-area", section: 0,
+    term: "Safe Area",
+    definition: "The region of a mobile screen guaranteed to be free from system UI obstructions — notches, Dynamic Island, home indicator bars, status bars, and rounded corners.",
+    why: "Any content placed outside the safe area risks being clipped or hidden by the OS. This is critical for in-app messages and embedded messaging components, where the SDK renders content that must respect the host app's safe area insets. Bottom sheets, modals, and banners are the most common offenders.",
+    ios: "Safe areas are non-negotiable and vary significantly by device (iPhone SE vs iPhone 16 Pro have very different inset dimensions). Always design with safe area constraints on in Figma.",
+    android: "Insets vary by device OEM and whether the user has gesture or button navigation. Android 15+ enforces edge-to-edge rendering, making safe area handling mandatory.",
+    related: ["in-app-message", "embedded-messaging"]
+  },
+
+  // ── Section 1 ──────────────────────────────────────
+  {
+    id: "mobile-push", section: 1,
+    term: "Mobile Push Notification",
+    definition: "A message sent to a user's device via the platform's push delivery infrastructure, displayed in the device notification tray even when the app is closed.",
+    why: "Push is the only channel that can reach a user without them actively using the app. Design must account for truncated previews (title + body + optional image), notification tray competition, and the critical moment of the permission prompt — a rejected permission cannot be re-requested natively by the app.",
+    ios: "Permission must be explicitly requested at runtime. Once denied, only OS Settings can re-enable it — you get one chance. Rich notifications (image, action buttons) require a Notification Service Extension.",
+    android: "Prior to Android 13, permission was granted by default on install. Android 13+ requires an explicit runtime prompt. Notification channels (categories with separate settings) exist since Android 8 — relevant for designing notification preference UIs.",
+    gotcha: "Don't design assuming full message visibility. iOS truncates title at ~50 chars, body at ~110 chars in the lock screen. Android varies by OEM launcher. Always test the truncated state.",
+    related: ["push-permission", "mobile-engage-sdk", "notification-channel"]
+  },
+  {
+    id: "push-permission", section: 1,
+    term: "Push Permission Prompt",
+    definition: "The system dialog that asks the user to allow or deny push notifications. Triggered by the app at a moment of the developer's (or product team's) choosing.",
+    why: "This is a one-shot moment on iOS. The timing and surrounding context UX (a 'pre-permission' screen designed by the product team) significantly affects opt-in rates. Once a user denies on iOS, only Settings can reverse it — the app cannot re-prompt.",
+    ios: "Single native system dialog. No second chance. Best practice: show a custom 'pre-prompt' screen first explaining the value, so the user is primed before the system dialog appears.",
+    android: "Android 13+ has a similar runtime prompt. Android allows apps to check if the user has permanently denied and can redirect them to Settings — a slightly friendlier recovery path.",
+    gotcha: "Pre-permission screens are the product team's responsibility, not OS-provided. Design them — they are the most impactful moment in the push opt-in funnel.",
+    related: ["mobile-push", "notification-channel"]
+  },
+  {
+    id: "web-push", section: 1,
+    term: "Web Push Notification",
+    definition: "A push notification delivered to a browser (Chrome, Firefox, Edge, Safari on macOS), displayed outside of any app. Requires opt-in consent from the user on the website.",
+    why: "Web push has the widest reach (no app install required) but the smallest content area. It surfaces in the OS notification tray like mobile push, but is triggered from browser permission. Content is limited: title, body, and a small icon. No rich media.",
+    ios: "Web push on iOS became available in Safari with iOS 16.4 (March 2023) — only for websites added to the Home Screen as PWAs. Not available in-browser on iOS. This is a major reach limitation.",
+    android: "Fully supported in Android Chrome since Android 4.4+. Most permissive of the mobile platforms for web push.",
+    gotcha: "Do not assume iOS users will receive web push unless they have added your site as a PWA. Segment your audience accordingly.",
+    related: ["web-channel", "push-permission"]
+  },
+  {
+    id: "rcs", section: 1,
+    term: "RCS (Rich Communication Services)",
+    definition: "A messaging protocol that replaces SMS with rich, interactive messages — including images, carousels, quick-reply buttons, and verified sender branding — delivered natively in the device's default messaging app.",
+    why: "RCS lets marketers send visually rich messages that feel more like a chat conversation than a plain text SMS. Key elements: branded sender identity (logo + verified checkmark), card carousels, action buttons (open URL, dial, share location), and rich media.",
+    ios: "Apple added RCS support in iOS 18 (Sept 2024), but with limitations — rich business messaging features (carousels, verified sender) are NOT supported on iOS via Apple Messages. Fallback to SMS is required for iOS users.",
+    android: "RCS is natively supported on Android via Google Messages. Broad coverage.",
+    gotcha: "From UXT-6615 audit: The custom RCS implementation needs alignment with 2025 RCS discovery research. Treat RCS designs as progressive enhancement — always design the SMS fallback state first.",
+    related: ["mobile-push", "sms-fallback"]
+  },
+  {
+    id: "sms-fallback", section: 1,
+    term: "SMS Fallback",
+    definition: "The automatic or configured degradation from a richer channel (RCS, rich push) to a plain SMS when the recipient's device or network does not support the richer format.",
+    why: "Any RCS or advanced messaging flow must be designed with a fallback state. If you design a carousel with 3 action buttons, you must also define what the plain text version communicates. Fallback is not an edge case — it is the iOS baseline for RCS.",
+    related: ["rcs"]
+  },
+  {
+    id: "apns", section: 1,
+    term: "APNs (Apple Push Notification Service)",
+    definition: "Apple's infrastructure that routes push notifications from a server (like Emarsys) to iOS devices. Every push sent to an iPhone travels through APNs — there is no alternative.",
+    why: "APNs is the gatekeeper for iOS push. To send pushes, Emarsys must be authenticated with APNs using credentials provided by the customer (a p8 key or certificate). If credentials are missing, expired, or misconfigured, iOS push simply stops working — silently, with no visible error to the user.",
+    gotcha: "APNs has separate sandbox and production endpoints. A push sent via the sandbox endpoint will never reach a real user's device. Misconfiguring this is one of the most common reasons 'push isn't working' during testing.",
+    related: ["fcm", "p8-key", "sandbox-vs-prod", "mobile-push"]
+  },
+  {
+    id: "fcm", section: 1,
+    term: "FCM (Firebase Cloud Messaging)",
+    definition: "Google's infrastructure for routing push notifications to Android devices (and to Chrome for web push). The Android equivalent of APNs, provided by Google via Firebase.",
+    why: "FCM is the mandatory delivery layer for Android push. Emarsys communicates with FCM using a server key or service account credentials configured by the customer. Without valid FCM credentials in Apps and Channel Configurations, Android push will not work. FCM also supports data messages (silent pushes that don't show a notification but wake the app).",
+    related: ["apns", "mobile-push", "silent-push"]
+  },
+  {
+    id: "p8-key", section: 1,
+    term: "p8 Key / APNs Certificate",
+    definition: "The credential file that proves to Apple's APNs that Emarsys is authorised to send push notifications on behalf of a specific app. Two formats: the older .p12 certificate (expires annually, app-specific) and the newer .p8 key (doesn't expire, works across all apps in a developer team).",
+    why: "When onboarding a new iOS app into Apps and Channel Configurations, the customer must upload one of these. The p8 key is recommended because it doesn't expire — but it requires knowing the correct Key ID and Team ID. Expired or wrong credentials = no push delivery.",
+    related: ["apns", "apps-and-channel-configs"]
+  },
+  {
+    id: "device-token", section: 1,
+    term: "Device Token / Push Token",
+    definition: "A unique string that the OS (iOS via APNs, Android via FCM) assigns to a specific app installation on a specific device. This is the address Emarsys uses to deliver a push notification to exactly that device.",
+    why: "Device tokens are generated when a user installs the app and grants push permission. They are captured and stored by the SDK, then sent to Emarsys. Tokens can change — after an app reinstall, OS update, or device restore. If Emarsys has a stale token, the push won't be delivered.",
+    gotcha: "A device token is not the same as a user ID. One user can have multiple tokens (multiple devices, multiple app reinstalls). Emarsys maps tokens to contact records — if that mapping breaks, pushes go nowhere. This is a common support escalation pattern.",
+    related: ["apns", "fcm", "mobile-push"]
+  },
+  {
+    id: "silent-push", section: 1,
+    term: "Silent Push / Background Fetch",
+    definition: "A push notification that is delivered to a device without displaying anything visible to the user. It wakes the app briefly in the background to perform a task — syncing data, refreshing content, updating a wallet pass.",
+    why: "Silent pushes are the mechanism behind features that 'just stay current' — a loyalty card balance that updates overnight, an in-app inbox that loads new messages before the user opens the app. If you're designing a feature that requires near-real-time data freshness without requiring user interaction, silent push is likely the underlying mechanism.",
+    ios: "Requires the content-available: 1 flag in the payload and the Background Modes capability enabled in the app. iOS can throttle or delay them to protect battery, especially in Low Power Mode.",
+    android: "FCM data messages (no notification payload) are the equivalent. Android is generally more permissive with background execution than iOS.",
+    related: ["mobile-push", "payload", "pass-update"]
+  },
+  {
+    id: "notification-channel", section: 1,
+    term: "Notification Channel (Android)",
+    definition: "A categorisation system for push notifications on Android 8+ (Oreo). Each notification belongs to a channel (e.g. 'Promotions', 'Order updates'), and users can control settings per channel in OS Settings.",
+    why: "Android users can mute a specific notification channel without revoking push permission entirely. This means a user can opt out of promotional pushes while keeping transactional ones. Designing a notification preference UI in-app should map to Android notification channels.",
+    ios: "No equivalent native system. iOS uses notification categories (for action buttons) but does not have per-category muting in the same way.",
+    android: "Available since Android 8 (Oreo). Each channel has its own sound, vibration, and importance settings — all user-configurable.",
+    related: ["mobile-push", "push-permission"]
+  },
+  {
+    id: "provisioning-profile", section: 1,
+    term: "Provisioning Profile (iOS)",
+    definition: "A configuration file issued by Apple that ties together an app ID, a set of devices, and a set of capabilities (including push notifications). Required to build and distribute an iOS app.",
+    why: "This explains why 'enabling push' on iOS isn't just a toggle. A developer has to generate a new provisioning profile with push entitlements enabled, rebuild the app, and release an update. If a customer says 'push isn't working on our iOS app', a misconfigured or expired provisioning profile is a common root cause.",
+    related: ["p8-key", "apns"]
+  },
+
+  // ── Section 2 ──────────────────────────────────────
+  {
+    id: "in-app-message", section: 2,
+    term: "In-App Message",
+    definition: "A message displayed within the mobile app while the user is actively using it. Unlike push, it does not require notification permission. Delivered and rendered by the Mobile Engage SDK.",
+    why: "In-app messages are interruptions within an active session. They must be contextually relevant and dismissible. Common formats: modal (blocks the screen), banner (top/bottom overlay), half-sheet. They can carry rich content — images, buttons, deep links.",
+    ios: "Rendering is SDK-provided. Bottom banners must respect the home indicator safe area. Modals must respect Dynamic Island / notch on newer devices.",
+    android: "Status bar and navigation bar handling varies by device and OS version. Consider gesture navigation (no visible back button) on Android 10+.",
+    gotcha: "In-app messages compete with the app's own UI. A bottom banner may collide with a bottom tab bar. Always review in-app message placements against the app's navigation structure.",
+    related: ["mobile-engage-sdk", "deep-link", "embedded-messaging"]
+  },
+  {
+    id: "web-channel", section: 2,
+    term: "Web Channel",
+    definition: "Personalised content displayed within the website experience — overlays, banners, inline content sections. Served and controlled by the Emarsys Web Extend JavaScript snippet installed on the site.",
+    why: "Web channel campaigns share many patterns with in-app messages (overlays, banners) but live on the web surface and require Web Extend installation. Design rules (display conditions, targeting) are configured in Emarsys, not in the website CMS.",
+    ios: "Mobile web overlays must respect iOS Safari's bottom bar, which shifts the viewport. Test on both iOS Safari and Android Chrome.",
+    android: "Virtual keyboard appearance and viewport constraints must be accounted for in overlay designs.",
+    gotcha: "Web channel and Web Push are distinct features. Web channel = on-site content. Web Push = browser notifications. They are managed separately in Emarsys.",
+    related: ["web-push", "web-extend"]
+  },
+  {
+    id: "web-extend", section: 2,
+    term: "Web Extend",
+    definition: "The JavaScript tracking snippet that must be installed on the customer's website. Enables Web Channel content injection, Predict product tracking, and Web Push delivery.",
+    why: "Web Extend is a developer prerequisite. If it is not installed or is installed incorrectly, web channel campaigns and product recommendations will not work. When designing web experiences that depend on personalisation or overlays, confirm Web Extend status with engineering before committing to the design.",
+    related: ["web-channel", "web-push"]
+  },
+
+  // ── Section 3 ──────────────────────────────────────
+  {
+    id: "apps-and-channel-configs", section: 3,
+    term: "Apps and Channel Configurations",
+    definition: "The unified Emarsys UI under Management > Apps and Channel Configurations that consolidates app code and domain management across all mobile and web channels into a single interface. Being piloted on the Emarsys edition from April 2026.",
+    why: "This is the replacement for three previously separate UIs (Mobile Engage app codes, Web channel domains, push settings). Any design work touching app registration, domain configuration, or channel setup should target this new unified UI — not the legacy screens.",
+    gotcha: "From UXT-6773: The migration from legacy UIs to this new one is in progress. During the transition period, customers may have configurations split across old and new UIs. Design must account for a migration wizard flow and a persistent migration notification banner.",
+    related: ["app-code", "mobile-engage-sdk", "migration-wizard"]
+  },
+  {
+    id: "app-code", section: 3,
+    term: "App Code",
+    definition: "A unique identifier that links a customer's mobile app to their Emarsys account. Previously managed under the legacy 'Mobile Engage Apps' section; now managed within Apps and Channel Configurations.",
+    why: "App codes are the anchor of the mobile channel configuration. Without a correctly configured app code, push notifications and in-app messages cannot be delivered. When designing App and Domain Management screens, app codes are the primary entity users are creating and managing.",
+    related: ["apps-and-channel-configs", "mobile-engage-sdk"]
+  },
+  {
+    id: "mobile-engage-sdk", section: 3,
+    term: "Mobile Engage SDK",
+    definition: "The software development kit that mobile developers integrate into iOS and Android apps to enable SAP Engagement Cloud features: push notification delivery, in-app message rendering, event tracking, and deep link handling.",
+    why: "The SDK is a hard dependency for the entire mobile channel. Features that designers specify — push opt-in flows, in-app message templates, deep link targets — all require SDK integration by the mobile dev team. Know which SDK version is integrated before designing features that depend on newer SDK capabilities.",
+    ios: "Separate SDK package for iOS (Swift/Obj-C). Feature parity with Android may lag — new features sometimes ship on one platform before the other.",
+    android: "Separate SDK package for Android (Kotlin/Java). SDK updates require a Play Store release. Over-the-air changes (push payloads, in-app templates) do not.",
+    gotcha: "Designing a feature and then discovering the SDK doesn't support it is expensive. Always confirm SDK capability with the Certain SDK team (named dependency in UXT-6732) before finalising designs.",
+    related: ["app-code", "in-app-message", "deep-link", "sdk-events"]
+  },
+  {
+    id: "sdk-events", section: 3,
+    term: "SDK Events",
+    definition: "Structured event data sent from the Mobile Engage SDK to the Emarsys platform, logging user actions and app states (e.g. app open, screen view, button tap, purchase).",
+    why: "From UXT-6732: With the migration to Apps and Channel Configurations, the legacy SDK event viewer was not carried over — customers currently have no way to view live event logs within the platform. This gap is the core problem behind the Debugging Session feature. SDK event visibility is a missing but critical feature.",
+    related: ["debugging-session", "apps-and-channel-configs"]
+  },
+  {
+    id: "debugging-session", section: 3,
+    term: "Debugging Session",
+    definition: "A new feature being designed (UXT-6732) that allows customers to start and save a structured debugging session within the Emarsys platform. The session captures a full log of incoming SDK events in real time and saves it for later review by support and engineering teams.",
+    why: "This is a self-service debugging tool. Primary users: (1) customers' technical teams verifying SDK integration, (2) Emarsys support during escalations, (3) Emarsys engineering during incident investigation. The UI lives as an integral part of the App section within Apps and Channel Configurations.",
+    gotcha: "This feature has a POC on Slack (C08K2HQ6UJD) — check it before designing. It is a net-new feature with no existing reference in the current UI; design from scratch but within the Apps and Channel Configurations IA.",
+    related: ["sdk-events", "apps-and-channel-configs"]
+  },
+  {
+    id: "migration-wizard", section: 3,
+    term: "Migration Wizard",
+    definition: "A guided UI flow (one or two steps) that walks customers through the self-service migration from legacy app/channel management UIs to the new unified Apps and Channel Configurations. Triggered by a persistent notification banner shown across all affected legacy screens.",
+    why: "From UXT-6773: The migration is not automatic — customers choose when to do it. The UX must make the process feel safe, reversible (or clearly communicate if it is not), and well-explained. Key UX elements: persistent banner, wizard steps, progress indicator, success/failure states, and potential service interruption messaging.",
+    gotcha: "Once migration runs, legacy UIs will be hidden and the customer is redirected to the new UI. There is no going back — design the wizard to make this irreversibility clear without being alarming.",
+    related: ["apps-and-channel-configs", "app-code"]
+  },
+  {
+    id: "deep-link", section: 3,
+    term: "Deep Link",
+    definition: "A URL scheme that opens the mobile app directly to a specific screen or state, rather than the app's home screen. Used in push notifications, in-app messages, and email links.",
+    why: "Deep links are what make push and in-app messages contextually useful. Designing a notification or in-app message without specifying the deep link target is an incomplete spec.",
+    ios: "Uses Universal Links (HTTPS-based, associated domains) or custom URL schemes (e.g. myapp://cart). Universal Links are preferred — they fall back to the web if the app is not installed.",
+    android: "Uses App Links (verified HTTPS intent filters) or custom URI schemes. Similar pattern to iOS Universal Links.",
+    gotcha: "Deep links require the destination screen to be accessible without authentication if the user might be logged out. Define the logged-out fallback state for every deep link.",
+    related: ["in-app-message", "mobile-push"]
+  },
+
+  // ── Section 4 ──────────────────────────────────────
+  {
+    id: "embedded-messaging", section: 4,
+    term: "Embedded Messaging",
+    definition: "A messaging capability that renders Emarsys-controlled content directly within a native app screen — not as an overlay or notification, but as an embedded UI element within the app's own layout. Moving toward GA.",
+    why: "Embedded Messaging bridges in-app messaging and native app UI. Rather than interrupting the user with a modal, content is surfaced inline — in a feed, a card section, or a dedicated message centre within the app. Requires both SDK integration and coordination with the Apps and Channel Configurations setup.",
+    ios: "Rendering is SDK-driven. The SDK provides a view/component that the app embeds in its layout. Visual integration (fonts, colors, spacing) must be coordinated with mobile devs to match the app's design system.",
+    android: "Safe area and layout constraints apply. The embedded view must behave correctly within the host app's layout hierarchy.",
+    gotcha: "From UXT-6773: The new SDK and Apps and Channel Configurations are on separate migration paths — managing embedded messaging configs across old and new systems simultaneously is not sustainable. Design for the post-migration state; note the transition period as a constraint.",
+    related: ["in-app-message", "mobile-engage-sdk", "apps-and-channel-configs"]
+  },
+  {
+    id: "message-centre", section: 4,
+    term: "Message Centre",
+    definition: "A persistent inbox-style screen within a mobile app where embedded messages accumulate over time, allowing users to browse past messages. Contrasted with transient in-app messages that appear once and disappear.",
+    why: "Message centres change the user's relationship with in-app content — messages become a persistent record, not just a moment. This requires designing for list states: empty state, unread indicators, read/archive/delete actions, and potentially pagination.",
+    ios: "iOS users expect swipe-to-dismiss/delete (leading/trailing swipe actions).",
+    android: "Android users expect contextual menus or multi-select patterns for bulk actions.",
+    related: ["embedded-messaging", "in-app-message"]
+  },
+
+  // ── Section 5 ──────────────────────────────────────
+  {
+    id: "mobile-wallet", section: 5,
+    term: "Mobile Wallet",
+    definition: "A digital pass stored in the device's native wallet app (Apple Wallet on iOS, Google Wallet on Android). Used for loyalty cards, coupons, boarding passes, event tickets, and membership cards.",
+    why: "Wallet passes are a native OS surface with strict design constraints — Emarsys (or the marketer) does not fully control the layout. The pass template defines fields and structure; the OS renders it. Design must work within Apple/Google pass format constraints.",
+    ios: "Uses the .pkpass format (PassKit). Pass types: Generic, Coupon, Event Ticket, Boarding Pass, Store Card. Each type has a fixed layout template. Brand customisation: logo, background color, strip image. No custom layouts.",
+    android: "Uses the Google Wallet API with pass classes. More flexible layout than Apple, but similarly constrained. Types: Loyalty, Gift Card, Offer, Event Ticket, Transit, Generic.",
+    gotcha: "What you design in a Figma frame is not what renders in the wallet. Always validate wallet pass designs against the actual PassKit / Google Wallet rendering — the OS applies its own typography, padding, and dynamic type adjustments.",
+    related: ["mobile-push"]
+  },
+  {
+    id: "passkit", section: 5,
+    term: "PassKit",
+    definition: "Apple's framework for creating and managing passes in Apple Wallet. Defines the structure, metadata, and visual fields of a .pkpass file.",
+    why: "When designing Apple Wallet passes, PassKit is the constraint system. Field types (primaryFields, secondaryFields, auxiliaryFields, backFields) have fixed positions on the pass. You cannot freely position elements — you fill slots.",
+    related: ["mobile-wallet"]
+  },
+  {
+    id: "pass-update", section: 5,
+    term: "Pass Update / Push for Wallet",
+    definition: "A mechanism to update an existing wallet pass (e.g. updating a loyalty points balance, changing an event date) by sending a silent push to the device, prompting the OS to fetch the updated pass.",
+    why: "Pass updates happen in the background and surface as a notification in the wallet app. This means time-sensitive data (points balance, coupon expiry) can stay current without the user re-adding the pass. Design the notification copy that accompanies pass updates.",
+    related: ["mobile-wallet", "mobile-push"]
+  },
+];
+
+// ── Build tab bar ──────────────────────────────────────────────────────────
+
+function buildTabBar() {
+  const tabbar = document.getElementById('tabbar');
+  tabbar.innerHTML = SECTIONS.map(s => {
+    const count = s.id === "all" ? CARDS.length : CARDS.filter(c => c.section === s.id).length;
+    const dot = s.id !== "all" ? `<span class="tab-dot" style="--tab-color:${s.color}"></span>` : '';
+    return `<button class="tab" data-section="${s.id}" style="--tab-color:${s.color}">
+      ${dot}${s.label}<span class="tab-count">${count}</span>
+    </button>`;
+  }).join('');
+  tabbar.addEventListener('click', e => {
+    const tab = e.target.closest('.tab');
+    if (!tab) return;
+    const sec = tab.dataset.section === "all" ? "all" : parseInt(tab.dataset.section);
+    setSection(sec);
+  });
+}
+
+// ── Render ──────────────────────────────────────────────────────────────────
+
+function sectionColor(sectionId) {
+  return `var(--color-section-${sectionId})`;
+}
+
+function renderCode(lines) {
+  return lines.map(l => {
+    const cls = l.type === "key" ? "code-key" : l.type === "str" ? "code-str" : l.type === "punc" ? "code-punc" : "";
+    return cls ? `<span class="${cls}">${l.text}</span>` : l.text;
+  }).join("\n");
+}
+
+function highlight(text, query) {
+  if (!query) return text;
+  const escaped = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return text.replace(new RegExp(`(${escaped})`, 'gi'), '<mark>$1</mark>');
+}
+
+function buildCard(card, query) {
+  const hasPlatform = card.ios || card.android;
+  const hasGotcha = !!card.gotcha;
+  const hasCode = card.code && card.code.length;
+  const hasAnalogy = !!card.analogy;
+  const hasRelated = card.related && card.related.length;
+
+  const termHl = highlight(card.term, query);
+  const defHl = highlight(card.definition, query);
+
+  const badges = [];
+  if (hasGotcha) badges.push(`<span class="badge badge-gotcha">⚠ Design gotcha</span>`);
+  if (hasPlatform) badges.push(`<span class="badge badge-ios">iOS</span><span class="badge badge-android">Android</span>`);
+  if (hasCode) badges.push(`<span class="badge">{ } Code</span>`);
+
+  const platformHtml = hasPlatform ? `
+    <div class="card-section">
+      <div class="card-section-label">iOS vs Android</div>
+      <div class="platform-split">
+        ${card.ios ? `<div class="platform-block platform-block-ios"><strong>iOS</strong>${highlight(card.ios, query)}</div>` : ''}
+        ${card.android ? `<div class="platform-block platform-block-android"><strong>Android</strong>${highlight(card.android, query)}</div>` : ''}
+      </div>
+    </div>` : '';
+
+  const gotchaHtml = hasGotcha ? `
+    <div class="card-section">
+      <div class="card-section-label">Design gotcha</div>
+      <div class="gotcha-block">${highlight(card.gotcha, query)}</div>
+    </div>` : '';
+
+  const codeHtml = hasCode ? `
+    <div class="card-section">
+      <div class="card-section-label">Example JSON</div>
+      <div class="code-block">${renderCode(card.code)}</div>
+    </div>` : '';
+
+  const analogyHtml = hasAnalogy ? `
+    <div class="card-section">
+      <div class="card-section-label">Analogy</div>
+      <div class="card-section-text"><em>${highlight(card.analogy, query)}</em></div>
+    </div>` : '';
+
+  const relatedHtml = hasRelated ? `
+    <div class="card-section">
+      <div class="card-section-label">Related</div>
+      <div class="related-links">
+        ${card.related.map(rid => {
+          const rel = CARDS.find(c => c.id === rid);
+          if (!rel) return '';
+          return `<button class="related-link" data-target="${rid}">${rel.term}</button>`;
+        }).join('')}
+      </div>
+    </div>` : '';
+
+  return `
+    <article class="concept-card" id="card-${card.id}" data-section="${card.section}">
+      <div class="card-header">
+        <div class="card-header-top">
+          <span class="card-term">${termHl}</span>
+          <svg class="card-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 12 15 18 9"/>
+          </svg>
+        </div>
+        <div class="card-definition">${defHl}</div>
+        ${badges.length ? `<div class="card-badges">${badges.join('')}</div>` : ''}
+      </div>
+      <div class="card-body">
+        <div class="card-section">
+          <div class="card-section-label">Why it matters for design</div>
+          <div class="card-section-text">${highlight(card.why, query)}</div>
+        </div>
+        ${analogyHtml}
+        ${platformHtml}
+        ${gotchaHtml}
+        ${codeHtml}
+        ${relatedHtml}
+      </div>
+    </article>`;
+}
+
+function renderAll(filterSection, query) {
+  const root = document.getElementById('cards-root');
+  const emptyState = document.getElementById('empty-state');
+
+  const sectionMeta = SECTIONS.find(s => s.id === filterSection);
+  document.getElementById('section-title').textContent = sectionMeta ? sectionMeta.label : '';
+  document.getElementById('section-subtitle').textContent = sectionMeta ? sectionMeta.subtitle : '';
+
+  const sectionsToShow = filterSection === "all"
+    ? SECTIONS.filter(s => s.id !== "all")
+    : [SECTIONS.find(s => s.id === filterSection)];
+
+  let html = '';
+  let totalVisible = 0;
+
+  for (const section of sectionsToShow) {
+    const cards = CARDS.filter(c => {
+      if (c.section !== section.id) return false;
+      if (query) {
+        const q = query.toLowerCase();
+        return c.term.toLowerCase().includes(q) ||
+               c.definition.toLowerCase().includes(q) ||
+               (c.why && c.why.toLowerCase().includes(q)) ||
+               (c.gotcha && c.gotcha.toLowerCase().includes(q)) ||
+               (c.ios && c.ios.toLowerCase().includes(q)) ||
+               (c.android && c.android.toLowerCase().includes(q));
+      }
+      return true;
+    });
+
+    if (cards.length === 0) continue;
+    totalVisible += cards.length;
+
+    html += `<div class="card-grid">${cards.map(c => buildCard(c, query)).join('')}</div>`;
+  }
+
+  root.innerHTML = html;
+  document.getElementById('card-count').textContent = `${totalVisible} card${totalVisible !== 1 ? 's' : ''}`;
+
+  if (totalVisible === 0) {
+    root.innerHTML = '';
+    emptyState.classList.remove('hidden');
+  } else {
+    emptyState.classList.add('hidden');
+  }
+
+  root.querySelectorAll('.card-header').forEach(header => {
+    header.addEventListener('click', () => {
+      header.closest('.concept-card').classList.toggle('expanded');
+    });
+  });
+
+  root.querySelectorAll('.related-link').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const targetId = btn.dataset.target;
+      const targetCard = CARDS.find(c => c.id === targetId);
+      if (!targetCard) return;
+      setSection("all");
+      setTimeout(() => {
+        const el = document.getElementById(`card-${targetId}`);
+        if (el) {
+          el.classList.add('expanded');
+          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          el.style.outline = `2px solid var(--color-accent)`;
+          setTimeout(() => { el.style.outline = ''; }, 1500);
+        }
+      }, 50);
+    });
+  });
+}
+
+let currentSection = "all";
+let currentQuery = '';
+
+function setSection(section) {
+  currentSection = section;
+  document.querySelectorAll('.tab').forEach(t => {
+    const tSec = t.dataset.section === "all" ? "all" : parseInt(t.dataset.section);
+    t.classList.toggle('active', tSec === section);
+  });
+  renderAll(currentSection, currentQuery);
+  window.scrollTo({ top: 0 });
+}
+
+const searchInput = document.getElementById('search');
+let searchDebounce;
+searchInput.addEventListener('input', () => {
+  clearTimeout(searchDebounce);
+  searchDebounce = setTimeout(() => {
+    currentQuery = searchInput.value.trim();
+    // If searching, switch to All so results aren't hidden
+    if (currentQuery && currentSection !== "all") setSection("all");
+    else renderAll(currentSection, currentQuery);
+  }, 150);
+});
+
+buildTabBar();
+setSection("all");
+</script>
+</body>
+</html>
